@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIDANG.ID — Sistem Kehadiran Pengadilan</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #07090f;
+  --bg2: #0e1117;
+  --bg3: #151821;
+  --bg4: #1c2030;
+  --border: #252b3b;
+  --gold: #e2b55a;
+  --gold2: #f5d08a;
+  --gold-dim: rgba(226,181,90,0.1);
+  --red: #ff4757;
+  --red-dim: rgba(255,71,87,0.12);
+  --green: #2ed573;
+  --green-dim: rgba(46,213,115,0.1);
+  --blue: #5b8dee;
+  --blue-dim: rgba(91,141,238,0.1);
+  --orange: #ff9f43;
+  --orange-dim: rgba(255,159,67,0.1);
+  --text: #e8ecf4;
+  --text2: #7b8399;
+  --text3: #3d4457;
+  --r: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'IBM Plex Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(226,181,90,0.05) 0%, transparent 70%);
+}
+
+/* HEADER */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(7,9,15,0.95); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 1.5rem; height: 60px;
+}
+.logo { font-family: 'IBM Plex Mono', monospace; font-size: 1.1rem; font-weight: 600; color: var(--gold); letter-spacing: 0.08em; }
+.logo small { color: var(--text2); font-size: 0.65rem; display: block; letter-spacing: 0.12em; font-weight: 400; }
+.header-info { display: flex; align-items: center; gap: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.05em; }
+.chip-gold { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(226,181,90,0.25); }
+.chip-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,71,87,0.3); }
+.chip-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(46,213,115,0.3); }
+.chip-blue { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(91,141,238,0.3); }
+.chip-orange { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(255,159,67,0.3); }
+
+/* MAIN */
+main { max-width: 1440px; margin: 0 auto; padding: 1.5rem; position: relative; z-index: 1; }
+
+/* LOGIN */
+#loginScreen { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 60px); }
+.login-wrap { width: 100%; max-width: 900px; }
+.login-header { text-align: center; margin-bottom: 2.5rem; }
+.login-title { font-size: 2rem; font-weight: 700; color: var(--gold); letter-spacing: -0.02em; }
+.login-sub { color: var(--text2); margin-top: 6px; font-size: 0.9rem; }
+
+.role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+.role-card {
+  background: var(--bg2); border: 2px solid var(--border); border-radius: 14px;
+  padding: 1.5rem; cursor: pointer; transition: all 0.2s; text-align: center;
+}
+.role-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+.role-card.selected { border-color: var(--gold); background: var(--gold-dim); }
+.role-card .icon { font-size: 2rem; margin-bottom: 8px; }
+.role-card .rname { font-weight: 600; font-size: 0.95rem; }
+.role-card .rdesc { font-size: 0.75rem; color: var(--text2); margin-top: 4px; }
+
+.login-form { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; }
+.fg { margin-bottom: 1rem; }
+.fg label { display: block; font-size: 0.72rem; color: var(--text2); margin-bottom: 5px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+.fg input, .fg select {
+  width: 100%; padding: 10px 14px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 0.9rem;
+  transition: border-color 0.2s;
+}
+.fg input:focus, .fg select:focus { outline: none; border-color: var(--gold); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.btn-login {
+  width: 100%; padding: 13px; background: var(--gold); color: #07090f;
+  border: none; border-radius: var(--r); font-weight: 700; font-size: 1rem;
+  cursor: pointer; font-family: 'IBM Plex Sans', sans-serif;
+  transition: all 0.2s; margin-top: 0.5rem;
+}
+.btn-login:hover { background: var(--gold2); box-shadow: 0 4px 20px rgba(226,181,90,0.3); }
+
+/* APP */
+#appScreen { display: none; }
+
+/* TABS */
+.nav { display: flex; gap: 2px; margin-bottom: 1.5rem; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 4px; width: fit-content; }
+.ntab { padding: 7px 18px; border-radius: 7px; cursor: pointer; font-size: 0.83rem; font-weight: 500; color: var(--text2); transition: all 0.2s; border: none; background: none; font-family: 'IBM Plex Sans', sans-serif; display: flex; align-items: center; gap: 6px; }
+.ntab.active { background: var(--bg4); color: var(--text); border: 1px solid var(--border); }
+.ntab:hover:not(.active) { color: var(--text); }
+.nbadge { background: var(--red); color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 0.65rem; font-family: 'IBM Plex Mono', monospace; animation: blink 1.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.panel { display: none; animation: fadeUp 0.3s ease; }
+.panel.active { display: block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+/* CARDS */
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; }
+.card-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; color: var(--text); }
+.card-title .ct-icon { font-size: 1.1rem; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; }
+.grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+
+/* STAT */
+.stat { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem; display: flex; align-items: center; gap: 1rem; }
+.stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+.stat-num { font-family: 'IBM Plex Mono', monospace; font-size: 1.8rem; font-weight: 600; line-height: 1; }
+.stat-label { font-size: 0.78rem; color: var(--text2); margin-top: 3px; }
+
+/* ============================================================
+   KEHADIRAN — PIHAK PANEL
+   ============================================================ */
+.qr-area { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 2rem; background: var(--bg3); border-radius: 12px; border: 1px solid var(--border); }
+#myQR canvas, #myQR img { border-radius: 8px; }
+.qr-label { text-align: center; }
+.qr-nomor { font-family: 'IBM Plex Mono', monospace; font-size: 0.9rem; color: var(--gold); font-weight: 600; }
+.qr-role { font-size: 0.8rem; color: var(--text2); margin-top: 3px; }
+
+.status-kehadiran {
+  display: flex; align-items: center; gap: 12px;
+  padding: 1rem 1.25rem; border-radius: 12px;
+  border: 2px solid var(--border); margin-bottom: 1rem;
+  transition: all 0.3s;
+}
+.status-kehadiran.hadir { border-color: var(--green); background: var(--green-dim); }
+.status-kehadiran.menunggu { border-color: var(--gold); background: var(--gold-dim); }
+.status-kehadiran.dipanggil { border-color: var(--red); background: var(--red-dim); animation: pulseGlow 1s infinite; }
+@keyframes pulseGlow { 0%,100%{box-shadow:none} 50%{box-shadow:0 0 20px rgba(255,71,87,0.3)} }
+
+.sk-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.sk-dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.sk-dot.gold { background: var(--gold); }
+.sk-dot.red { background: var(--red); animation: blink 0.8s infinite; }
+.sk-text { font-weight: 600; font-size: 0.9rem; }
+.sk-sub { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+
+/* ============================================================
+   NOTIFIKASI KERAS
+   ============================================================ */
+.notif-keras {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  padding: 0; pointer-events: none;
+}
+.nk-alert {
+  background: linear-gradient(135deg, #ff4757, #c0392b);
+  padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem;
+  animation: slideDown 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: all; cursor: pointer;
+  border-bottom: 2px solid rgba(255,255,255,0.2);
+}
+.nk-alert.green-alert { background: linear-gradient(135deg, #2ed573, #1e9e54); }
+.nk-alert.gold-alert { background: linear-gradient(135deg, #e2b55a, #c9922a); }
+.nk-alert.blue-alert { background: linear-gradient(135deg, #5b8dee, #3a6fd8); }
+@keyframes slideDown { from{transform:translateY(-100%)} to{transform:translateY(0)} }
+
+.nk-icon { font-size: 2rem; flex-shrink: 0; }
+.nk-body { flex: 1; }
+.nk-title { font-weight: 700; font-size: 1rem; color: #fff; }
+.nk-msg { font-size: 0.85rem; color: rgba(255,255,255,0.85); margin-top: 2px; }
+.nk-time { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: rgba(255,255,255,0.7); }
+.nk-close { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* ============================================================
+   PEGAWAI — PANEL MONITOR
+   ============================================================ */
+.pihak-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  margin-bottom: 8px; transition: all 0.2s;
+}
+.pihak-row.hadir { border-left: 3px solid var(--green); }
+.pihak-row.belum { border-left: 3px solid var(--border); }
+.pihak-row.diarahkan { border-left: 3px solid var(--blue); }
+
+.pihak-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--bg4); display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+}
+.pihak-info { flex: 1; }
+.pihak-nama { font-weight: 500; font-size: 0.88rem; }
+.pihak-role { font-size: 0.75rem; color: var(--text2); }
+.pihak-status { font-size: 0.72rem; font-family: 'IBM Plex Mono', monospace; }
+
+.room-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-room {
+  padding: 5px 12px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--bg4); color: var(--text2); font-size: 0.75rem;
+  cursor: pointer; transition: all 0.15s; font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 500;
+}
+.btn-room:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+.btn-room.active-room { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+
+/* RUANG SIDANG CARDS */
+.ruang-card {
+  background: var(--bg2); border: 2px solid var(--border); border-radius: 14px;
+  padding: 1.25rem; transition: all 0.2s;
+}
+.ruang-card.aktif { border-color: var(--green); }
+.ruang-card.standby { border-color: var(--gold); }
+.ruang-card.kosong { border-color: var(--border); }
+.ruang-name { font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
+.ruang-perkara { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--gold); margin-bottom: 8px; }
+.ruang-hadir { font-size: 0.82rem; color: var(--text2); }
+.ruang-hadir span { color: var(--text); font-weight: 600; }
+
+.btn-mulai-sidang {
+  width: 100%; margin-top: 12px; padding: 10px;
+  background: var(--green); color: #07090f;
+  border: none; border-radius: var(--r); font-weight: 700; font-size: 0.88rem;
+  cursor: pointer; font-family: 'IBM Plex Sans', sans-serif;
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-mulai-sidang:hover { background: #3fff8a; box-shadow: 0 4px 16px rgba(46,213,115,0.3); }
+.btn-mulai-sidang:disabled { background: var(--bg4); color: var(--text3); cursor: not-allowed; box-shadow: none; }
+
+.btn-panggil {
+  width: 100%; margin-top: 8px; padding: 8px;
+  background: var(--orange-dim); color: var(--orange);
+  border: 1px solid rgba(255,159,67,0.3); border-radius: var(--r);
+  font-weight: 600; font-size: 0.82rem; cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif; transition: all 0.2s;
+}
+.btn-panggil:hover { background: rgba(255,159,67,0.2); }
+
+/* LOG */
+.log-item {
+  display: flex; gap: 10px; padding: 8px 0;
+  border-bottom: 1px solid var(--bg3); font-size: 0.83rem;
+  animation: fadeUp 0.3s ease;
+}
+.log-time { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--text3); flex-shrink: 0; width: 45px; margin-top: 2px; }
+.log-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.log-text { color: var(--text2); line-height: 1.4; }
+.log-text b { color: var(--text); }
+
+/* NOTIF PANEL */
+.notif-item {
+  display: flex; gap: 12px; padding: 12px 14px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border); margin-bottom: 8px;
+  border-left: 3px solid var(--gold); animation: fadeUp 0.3s ease;
+}
+.ni-icon { font-size: 1.5rem; flex-shrink: 0; }
+.ni-body { flex: 1; }
+.ni-title { font-weight: 600; font-size: 0.88rem; }
+.ni-msg { font-size: 0.82rem; color: var(--text2); margin-top: 3px; line-height: 1.4; }
+.ni-meta { display: flex; gap: 8px; margin-top: 6px; }
+.ni-time { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--text3); }
+
+/* QR SCAN AREA */
+.scan-area {
+  border: 2px dashed var(--border); border-radius: 14px;
+  padding: 2rem; text-align: center; cursor: pointer;
+  transition: all 0.2s;
+}
+.scan-area:hover { border-color: var(--gold); background: var(--gold-dim); }
+.scan-box { width: 100px; height: 100px; border: 3px solid var(--gold); border-radius: 12px; margin: 0 auto 1rem; position: relative; overflow: hidden; }
+.scan-line { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gold); box-shadow: 0 0 8px var(--gold); animation: scanMove 1.8s linear infinite; }
+@keyframes scanMove { 0%{top:0%} 100%{top:100%} }
+
+/* LOGOUT */
+.btn-out { padding: 6px 14px; background: none; border: 1px solid var(--border); color: var(--text2); border-radius: 8px; font-size: 0.8rem; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; transition: all 0.2s; }
+.btn-out:hover { border-color: var(--red); color: var(--red); }
+
+/* MODAL */
+.overlay { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 18px; padding: 2rem; width: 90%; max-width: 500px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: fadeUp 0.3s ease; }
+.modal-title { font-size: 1.2rem; font-weight: 700; color: var(--gold); margin-bottom: 1.25rem; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+.btn-sec { padding: 9px 20px; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); border-radius: var(--r); cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; font-size: 0.88rem; transition: all 0.2s; }
+.btn-sec:hover { color: var(--text); border-color: var(--text2); }
+.btn-prim { padding: 9px 20px; background: var(--gold); color: #07090f; border: none; border-radius: var(--r); cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; font-weight: 700; font-size: 0.88rem; transition: all 0.2s; }
+.btn-prim:hover { background: var(--gold2); }
+
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+@media(max-width:768px) {
+  .role-grid { grid-template-columns: 1fr 1fr; }
+  .grid2,.grid3,.grid4 { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  main { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NOTIFIKASI KERAS CONTAINER -->
+<div class="notif-keras" id="notifKeras"></div>
+
+<header>
+  <div class="logo">SIDANG.ID <small>SISTEM KEHADIRAN PENGADILAN</small></div>
+  <div class="header-info" id="hdrInfo" style="display:none">
+    <span class="chip chip-gold" id="hdrRole">—</span>
+    <span class="chip chip-blue" id="hdrPerkara" style="font-size:0.68rem">—</span>
+    <button class="btn-out" onclick="logout()">Keluar</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ======================== LOGIN ======================== -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-header">
+      <div class="login-title">⚖️ SIDANG.ID</div>
+      <div class="login-sub">Sistem Notifikasi Kehadiran Real-Time untuk Pengadilan Indonesia</div>
+    </div>
+
+    <div style="margin-bottom:1.5rem">
+      <div style="font-size:0.75rem;color:var(--text2);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px">Pilih Peran Anda</div>
+      <div class="role-grid">
+        <div class="role-card" onclick="selectRole(this,'PTSP / Petugas Pendaftaran')">
+          <div class="icon">🪪</div>
+          <div class="rname">Petugas PTSP</div>
+          <div class="rdesc">Scan QR kehadiran pihak</div>
+        </div>
+        <div class="role-card" onclick="selectRole(this,'Panitera Pengganti')">
+          <div class="icon">📋</div>
+          <div class="rname">Panitera Pengganti</div>
+          <div class="rdesc">Monitor & arahkan pihak</div>
+        </div>
+        <div class="role-card" onclick="selectRole(this,'Petugas Keamanan')">
+          <div class="icon">🛡️</div>
+          <div class="rname">Petugas Keamanan</div>
+          <div class="rdesc">Pengawalan & ketertiban</div>
+        </div>
+        <div class="role-card" onclick="selectRole(this,'Hakim Ketua')">
+          <div class="icon">⚖️</div>
+          <div class="rname">Hakim Ketua</div>
+          <div class="rdesc">Pantau kesiapan sidang</div>
+        </div>
+        <div class="role-card" onclick="selectRole(this,'Jaksa Penuntut Umum')">
+          <div class="icon">👔</div>
+          <div class="rname">Jaksa / Pengacara</div>
+          <div class="rdesc">Konfirmasi kehadiran</div>
+        </div>
+        <div class="role-card" onclick="selectRole(this,'Para Pihak / Saksi')">
+          <div class="icon">🧑‍⚖️</div>
+          <div class="rname">Para Pihak / Saksi</div>
+          <div class="rdesc">Check-in & tunggu arahan</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-form">
+      <div class="form-row">
+        <div class="fg">
+          <label>Nomor Perkara</label>
+          <input id="lPerkara" placeholder="cth: 123/Pid.B/2024/PN.Jkt" value="123/Pid.B/2024/PN.Jkt">
+        </div>
+        <div class="fg">
+          <label>Nama Lengkap</label>
+          <input id="lNama" placeholder="Nama sesuai dokumen">
+        </div>
+      </div>
+      <input type="hidden" id="lRole" value="">
+      <button class="btn-login" onclick="doLogin()">Masuk ke Sistem →</button>
+      <div style="text-align:center;margin-top:10px;font-size:0.75rem;color:var(--text3)">🔒 Nomor telepon tidak diperlukan · Semua komunikasi anonim per nomor perkara</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== APP ======================== -->
+<div id="appScreen">
+
+  <div class="nav" id="navBar">
+    <button class="ntab active" onclick="gotoTab('dashboard')">📊 Dashboard</button>
+    <button class="ntab" onclick="gotoTab('notifikasi
