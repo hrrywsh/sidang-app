@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIDANG.ID — Sistem Kehadiran Pengadilan</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #07090f;
+  --bg2: #0e1117;
+  --bg3: #151821;
+  --bg4: #1c2030;
+  --border: #252b3b;
+  --gold: #e2b55a;
+  --gold2: #f5d08a;
+  --gold-dim: rgba(226,181,90,0.1);
+  --red: #ff4757;
+  --red-dim: rgba(255,71,87,0.12);
+  --green: #2ed573;
+  --green-dim: rgba(46,213,115,0.1);
+  --blue: #5b8dee;
+  --blue-dim: rgba(91,141,238,0.1);
+  --orange: #ff9f43;
+  --orange-dim: rgba(255,159,67,0.1);
+  --text: #e8ecf4;
+  --text2: #7b8399;
+  --text3: #3d4457;
+  --r: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'IBM Plex Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(226,181,90,0.05) 0%, transparent 70%);
+}
+
+/* HEADER */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(7,9,15,0.95); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 1.5rem; height: 60px;
+}
+.logo { font-family: 'IBM Plex Mono', monospace; font-size: 1.1rem; font-weight: 600; color: var(--gold); letter-spacing: 0.08em; }
+.logo small { color: var(--text2); font-size: 0.65rem; display: block; letter-spacing: 0.12em; font-weight: 400; }
+.header-info { display: flex; align-items: center; gap: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.05em; }
+.chip-gold { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(226,181,90,0.25); }
+.chip-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,71,87,0.3); }
+.chip-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(46,213,115,0.3); }
+.chip-blue { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(91,141,238,0.3); }
+.chip-orange { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(255,159,67,0.3); }
+
+/* MAIN */
+main { max-width: 1440px; margin: 0 auto; padding: 1.5rem; position: relative; z-index: 1; }
+
+/* LOGIN */
+#loginScreen { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 60px); }
+.login-wrap { width: 100%; max-width: 900px; }
+.login-header { text-align: center; margin-bottom: 2.5rem; }
+.login-title { font-size: 2rem; font-weight: 700; color: var(--gold); letter-spacing: -0.02em; }
+.login-sub { color: var(--text2); margin-top: 6px; font-size: 0.9rem; }
+
+.role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+.role-card {
+  background: var(--bg2); border: 2px solid var(--border); border-radius: 14px;
+  padding: 1.5rem; cursor: pointer; transition: all 0.2s; text-align: center;
+}
+.role-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+.role-card.selected { border-color: var(--gold); background: var(--gold-dim); }
+.role-card .icon { font-size: 2rem; margin-bottom: 8px; }
+.role-card .rname { font-weight: 600; font-size: 0.95rem; }
+.role-card .rdesc { font-size: 0.75rem; color: var(--text2); margin-top: 4px; }
+
+.login-form { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; }
+.fg { margin-bottom: 1rem; }
+.fg label { display: block; font-size: 0.72rem; color: var(--text2); margin-bottom: 5px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+.fg input, .fg select {
+  width: 100%; padding: 10px 14px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 0.9rem;
+  transition: border-color 0.2s;
+}
+.fg input:focus, .fg select:focus { outline: none; border-color: var(--gold); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.btn-login {
+  width: 100%; padding: 13px; background: var(--gold); color: #07090f;
+  border: none; border-radius: var(--r); font-weight: 700; font-size: 1rem;
+  cursor: pointer; font-family: 'IBM Plex Sans', sans-serif;
+  transition: all 0.2s; margin-top: 0.5rem;
+}
+.btn-login:hover { background: var(--gold2); box-shadow: 0 4px 20px rgba(226,181,90,0.3); }
+
+/* APP */
+#appScreen { display: none; }
+
+/* TABS */
+.nav { display: flex; gap: 2px; margin-bottom: 1.5rem; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 4px; width: fit-content; }
+.ntab { padding: 7px 18px; border-radius: 7px; cursor: pointer; font-size: 0.83rem; font-weight: 500; color: var(--text2); transition: all 0.2s; border: none; background: none; font-family: 'IBM Plex Sans', sans-serif; display: flex; align-items: center; gap: 6px; }
+.ntab.active { background: var(--bg4); color: var(--text); border: 1px solid var(--border); }
+.ntab:hover:not(.active) { color: var(--text); }
+.nbadge { background: var(--red); color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 0.65rem; font-family: 'IBM Plex Mono', monospace; animation: blink 1.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.panel { display: none; animation: fadeUp 0.3s ease; }
+.panel.active { display: block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+/* CARDS */
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; }
+.card-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; color: var(--text); }
+.card-title .ct-icon { font-size: 1.1rem; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; }
+.grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+
+/* STAT */
+.stat { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem; display: flex; align-items: center; gap: 1rem; }
+.stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+.stat-num { font-family: 'IBM Plex Mono', monospace; font-size: 1.8rem; font-weight: 600; line-height: 1; }
+.stat-label { font-size: 0.78rem; color: var(--text2); margin-top: 3px; }
+
+/* ============================================================
+   KEHADIRAN — PIHAK PANEL
+   ============================================================ */
+.qr-area { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 2rem; background: var(--bg3); border-radius: 12px; border: 1px solid var(--border); }
+#myQR canvas, #myQR img { border-radius: 8px; }
+.qr-label { text-align: center; }
+.qr-nomor { font-family: 'IBM Plex Mono', monospace; font-size: 0.9rem; color: var(--gold); font-weight: 600; }
+.qr-role { font-size: 0.8rem; color: var(--text2); margin-top: 3px; }
+
+.status-kehadiran {
+  display: flex; align-items: center; gap: 12px;
+  padding: 1rem 1.25rem; border-radius: 12px;
+  border: 2px solid var(--border); margin-bottom: 1rem;
+  transition: all 0.3s;
+}
+.status-kehadiran.hadir { border-color: var(--green); background: var(--green-dim); }
+.status-kehadiran.menunggu { border-color: var(--gold); background: var(--gold-dim); }
+.status-kehadiran.dipanggil { border-color: var(--red); background: var(--red-dim); animation: pulseGlow 1s infinite; }
+@keyframes pulseGlow { 0%,100%{box-shadow:none} 50%{box-shadow:0 0 20px rgba(255,71,87,0.3)} }
+
+.sk-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.sk-dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.sk-dot.gold { background: var(--gold); }
+.sk-dot.red { background: var(--red); animation: blink 0.8s infinite; }
+.sk-text { font-weight: 600; font-size: 0.9rem; }
+.sk-sub { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+
+/* ============================================================
+   NOTIFIKASI KERAS
+   ============================================================ */
+.notif-keras {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  padding: 0; pointer-events: none;
+}
+.nk-alert {
+  background: linear-gradient(135deg, #ff4757, #c0392b);
+  padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem;
+  animation: slideDown 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: all; cursor: pointer;
+  border-bottom: 2px solid rgba(255,255,255,0.2);
+}
+.nk-alert.green-alert { background: linear-gradient(135deg, #2ed573, #1e9e54); }
+.nk-alert.gold-alert { background: linear-gradient(135deg, #e2b55a, #c9922a); }
+.nk-alert.blue-alert { background: linear-gradient(135deg, #5b8dee, #3a6fd8); }
+@keyframes slideDown { from{transform:translateY(-100%)} to{transform:translateY(0)} }
+
+.nk-icon { font-size: 2rem; flex-shrink: 0; }
+.nk-body { flex: 1; }
+.nk-title { font-weight: 700; font-size: 1rem; color: #fff; }
+.nk-msg { font-size: 0.85rem; color: rgba(255,255,255,0.85); margin-top: 2px; }
+.nk-time { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: rgba(255,255,255,0.7); }
+.nk-close { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* ============================================================
+   PEGAWAI — PANEL MONITOR
+   ============================================================ */
+.pihak-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  margin-bottom: 8px; transition: all 0.2s;
+}
+.pihak-row.hadir { border-left: 3px solid var(--green); }
+.pihak-row.belum { border-left: 3px solid var(--border); }
+.pihak-row.diarahkan { border-left: 3px solid var(--blue); }
+
+.pihak-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--bg4); display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+}
+.pihak-info { flex: 1; }
+.pihak-nama { font-weight: 500; font-size: 0.88rem; }
+.pihak-role { font-size: 0.75rem; color: var(--text2); }
+.pihak-status { font-size: 0.72rem; font-family: 'IBM Plex Mono', monospace; }
+
+.room-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-room {
+  padding: 5px 12px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--bg4); color: var(--text2); font-size: 0.75rem;
+  cursor: pointer; transition: all 0.15s; font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 500;
+}
+.btn-room:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+.btn-room.active-room { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+
+/* RUANG SIDANG CARDS */
+.ruang-card {
+  background: var(--bg2); border: 2px solid var(--border); border-radius: 14px;
+  padding: 1.25rem; transition: all 0.2s;
+}
+.ruang-card.aktif { border-color: var(--green); }
+.ruang-card.standby { border-color: var(--gold); }
+.ruang-card.kosong { border-color: var(--border); }
+.ruang-name { font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
+.ruang-perkara { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--gold); margin-bottom: 8px; }
+.ruang-hadir { font-size: 0.82rem; color: var(--text2); }
+.ruang-hadir span { color: var(--text); font-weight: 600; }
+
+.btn-mulai-sidang {
+  width: 100%; margin-top: 12px; padding: 10px;
+  background: var(--green); color: #07090f;
+  border: none; border-radius: var(--r); font-weight: 700; font-size: 0.88rem;
+  cursor: pointer; font-family: 'IBM Plex Sans', sans-serif;
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-mulai-sidang:hover { background: #3fff8a; box-shadow: 0 4px 16px rgba(46,213,115,0.3); }
+.btn-mulai-sidang:disabled { background: var(--bg4); color: var(--text3); cursor: not-allowed; box-shadow: none; }
+
+.btn-panggil {
+  width: 100%; margin-top: 8px; padding: 8px;
+  background: var(--orange-dim); color: var(--orange);
+  border: 1px solid rgba(255,159,67,0.3); border-radius: var(--r);
+  font-weight: 600; font-size: 0.82rem; cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif; transition: all 0.2s;
+}
+.btn-panggil:hover { background: rgba(255,159,67,0.2); }
+
+/* LOG */
+.log-item {
+  display: flex; gap: 10px; padding: 8px 0;
+  border-bottom: 1px solid var(--bg3); font-size: 0.83rem;
+  animation: fadeUp 0.3s ease;
+}
+.log-time { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--text3); flex-shrink: 0; width: 45px; margin-top: 2px; }
+.log-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.log-text { color: var(--text2); line-height: 1.4; }
+.log-text b { color: var(--text); }
+
+/* NOTIF PANEL */
+.notif-item {
+  display: flex; gap: 12px; padding: 12px 14px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border); margin-bottom: 8px;
+  border-left: 3px solid var(--gold); animation: fadeUp 0.3s ease;
+}
+.ni-icon { font-size: 1.5rem; flex-shrink: 0; }
+.ni-body { flex: 1; }
+.ni-title { font-weight: 600; font-size: 0.88rem; }
+.ni-msg { font-size: 0.82rem; color: var(--text2); margin-top: 3px; line-height: 1.4; }
+.ni-meta { display: flex; gap: 8px; margin-top: 6px; }
+.ni-time { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--text3); }
+
+/* QR SCAN AREA */
+.scan-area {
+  border: 2px dashed var(--border); border-radius: 14px;
+  padding: 2rem; text-align: center; cursor: pointer;
+  transition: all 0.2s;
+}
+.scan-area:hover { border-color: var(--gold); background: var(--gold-dim); }
+.scan-box { width: 100px; height: 100px; border: 3px solid var(--gold); border-radius: 12px; margin: 0 auto 1rem; position: relative; overflow: hidden; }
+.scan-line { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--gold); box-shadow: 0 0 8px var(--gold); animation: scanMove 1.8s linear infinite; }
+@keyframes scanMove { 0%{top:0%} 100%{top:100%} }
+
+/* LOGOUT */
+.btn-out { padding: 6px 14px; background: none; border: 1px solid var(--border); color: var(--text2); border-radius: 8px; font-size: 0.8rem; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; transition: all 0.2s; }
+.btn-out:hover { border-color: var(--red); color: var(--red); }
+
+/* MODAL */
+.overlay { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 18px; padding: 2rem; width: 90%; max-width: 500px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: fadeUp 0.3s ease; }
+.modal-title { font-size: 1.2rem; font-weight: 700; color: var(--gold); margin-bottom: 1.25rem; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+.btn-sec { padding: 9px 20px; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); border-radius: var(--r); cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; font-size: 0.88rem; transition: all 0.2s; }
+.btn-sec:hover { color: var(--text); border-color: var(--text2); }
+.btn-prim { padding: 9px 20px; background: var(--gold); color: #07090f; border: none; border-radius: var(--r); cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; font-weight: 700; font-size: 0.88rem; transition: all 0.2s; }
+.btn-prim:hover { background: var(--gold2); }
+
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+@media(max-width:768px) {
+  .role-grid { grid-template-columns: 1fr 1fr; }
+  .grid2,.grid3,.grid4 { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  main { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NOTIFIKASI KERAS CONTAINER -->
+<div class="notif-keras" id="notifKeras"></div>
+
+<header>
+  <div class="logo">SIDANG.ID <small>SISTEM KEHADIRAN PENGADILAN</small></div>
+  <div class="header-info" id="hdrInfo" style="display:none">
+    <span class="chip chip-gold" id="hdrRole">—</span>
+    <span class="chip chip-blue" id="hdrPerkara" style="font-size:0.68rem">—</span>
+    <button class="btn-out" onclick="logout()">Keluar</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ======================== LOGIN ======================== -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-header">
+      <div class="login-title">⚖️ SIDANG.ID</div>
+      <div class="login-sub">Sistem Notifikasi Kehadiran Real-Time untuk Pengadilan Indonesia</div>
+    </div>
+
+    <div style="margin-bottom:1.5rem">
+      <div style="font-size:0.75rem;color:var(--text2);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px">Pilih Peran Anda</div>
+      <div class="role-grid">
+        <div class="role-card" onclick="selectRole(this,'PTSP / Petugas Pendaftaran')">
+          <div class="icon">🪪</div>
+          <div class="rname">Petugas PTSP</div>
+          <div class="rdesc">Scan QR kehadiran pihak</div>
+        </div>
+        <div class="role-card" onclick="selectRole(this,'Panitera Pengganti')">
+          <div class="icon">📋</div>
+          <div class="rname">Panitera Pengganti</div>
+          <div class="rdesc">Monitor & arahkan pihak</div>
+        </div>
+        <div class="role-card" onclick="selectRole(this,'Petugas Keamanan')">
+          <div class="icon">🛡️</div>
+          <div class="rname">Petugas Keamanan</div>
+          <div class="rdesc">Pengawalan & ketertiban</div>
+        </div>
+        <div class="role-card" onclick="selectRole(this,'Hakim Ketua')">
+          <div class="icon">⚖️</div>
+          <div class="rname">Hakim Ketua</div>
+          <div class="rdesc">Pantau kesiapan sidang</div>
+        </div>
+        <div class="role-card" onclick="selectRole(this,'Jaksa Penuntut Umum')">
+          <div class="icon">👔</div>
+          <div class="rname">Jaksa / Pengacara</div>
+          <div class="rdesc">Konfirmasi kehadiran</div>
+        </div>
+        <div class="role-card" onclick="selectRole(this,'Para Pihak / Saksi')">
+          <div class="icon">🧑‍⚖️</div>
+          <div class="rname">Para Pihak / Saksi</div>
+          <div class="rdesc">Check-in & tunggu arahan</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-form">
+      <div class="form-row">
+        <div class="fg">
+          <label>Nomor Perkara</label>
+          <input id="lPerkara" placeholder="cth: 123/Pid.B/2024/PN.Jkt" value="123/Pid.B/2024/PN.Jkt">
+        </div>
+        <div class="fg">
+          <label>Nama Lengkap</label>
+          <input id="lNama" placeholder="Nama sesuai dokumen">
+        </div>
+      </div>
+      <input type="hidden" id="lRole" value="">
+      <button class="btn-login" onclick="doLogin()">Masuk ke Sistem →</button>
+      <div style="text-align:center;margin-top:10px;font-size:0.75rem;color:var(--text3)">🔒 Nomor telepon tidak diperlukan · Semua komunikasi anonim per nomor perkara</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== APP ======================== -->
+<div id="appScreen">
+
+  <div class="nav" id="navBar">
+    <button class="ntab active" onclick="gotoTab('dashboard')">📊 Dashboard</button>
+    <button class="ntab" onclick="gotoTab('notifikasi')" id="tabNotif">🔔 Notifikasi <span class="nbadge" id="nbBadge" style="display:none">0</span></button>
+    <button class="ntab" id="tabScan" style="display:none" onclick="gotoTab('scan')">📷 Scan QR</button>
+    <button class="ntab" id="tabMonitor" style="display:none" onclick="gotoTab('monitor')">🖥️ Monitor Pihak</button>
+    <button class="ntab" id="tabRuang" style="display:none" onclick="gotoTab('ruang')">🏛️ Ruang Sidang</button>
+    <button class="ntab" id="tabQR" style="display:none" onclick="gotoTab('qr')">📱 QR Saya</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="grid4" style="margin-bottom:1.25rem" id="statsRow"></div>
+    <div class="grid2" id="dashGrid"></div>
+  </div>
+
+  <!-- NOTIFIKASI -->
+  <div class="panel" id="panel-notifikasi">
+    <div style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:1.1rem;font-weight:700">Notifikasi</div>
+        <div style="font-size:0.8rem;color:var(--text2)">Notifikasi real-time untuk perkara Anda</div>
+      </div>
+      <button onclick="clearNotifs()" style="padding:6px 14px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:8px;font-size:0.78rem;cursor:pointer;font-family:'IBM Plex Sans',sans-serif">Tandai Semua Dibaca</button>
+    </div>
+    <div id="notifList"><div style="text-align:center;padding:3rem;color:var(--text3)">📭 Belum ada notifikasi</div></div>
+  </div>
+
+  <!-- SCAN QR (PTSP) -->
+  <div class="panel" id="panel-scan">
+    <div style="margin-bottom:1rem">
+      <div style="font-size:1.1rem;font-weight:700">Scan Kehadiran</div>
+      <div style="font-size:0.8rem;color:var(--text2)">Scan QR Code pihak yang hadir untuk mencatat kehadiran</div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title"><span class="ct-icon">📷</span> Scanner QR</div>
+        <div class="scan-area" onclick="simulateScanHadir()">
+          <div class="scan-box"><div class="scan-line"></div></div>
+          <div style="font-weight:600;margin-bottom:4px">Tap untuk Scan QR</div>
+          <div style="font-size:0.8rem;color:var(--text2)">Arahkan kamera ke QR Code pihak yang hadir</div>
+        </div>
+        <div style="margin-top:1rem;padding:10px 14px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--border)">
+          <div style="font-size:0.72rem;color:var(--text2);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">Atau masukkan manual</div>
+          <div style="display:flex;gap:8px">
+            <input id="manualInput" placeholder="Nomor perkara / ID anonim" style="flex:1;padding:8px 12px;background:var(--bg4);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:0.85rem">
+            <button onclick="manualHadir()" style="padding:8px 16px;background:var(--gold);color:#07090f;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;font-size:0.85rem">Catat</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ct-icon">📋</span> Log Kehadiran Hari Ini</div>
+        <div id="logHadir" style="max-height:400px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONITOR PIHAK (Panitera/Hakim) -->
+  <div class="panel" id="panel-monitor">
+    <div style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:1.1rem;font-weight:700">Monitor Kehadiran Pihak</div>
+        <div style="font-size:0.8rem;color:var(--text2)">Arahkan pihak yang hadir ke ruang sidang</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="simulateScanHadir()" style="padding:7px 14px;background:var(--green-dim);color:var(--green);border:1px solid rgba(46,213,115,0.3);border-radius:8px;font-size:0.8rem;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;font-weight:500">+ Simulasi Hadir</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title"><span class="ct-icon">👥</span> Daftar Pihak Perkara <span id="noPerkara123" style="font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--gold)"></span></div>
+        <div id="pihakList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ct-icon">📝</span> Log Aktivitas</div>
+        <div id="activityLog" style="max-height:380px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RUANG SIDANG -->
+  <div class="panel" id="panel-ruang">
+    <div style="margin-bottom:1rem">
+      <div style="font-size:1.1rem;font-weight:700">Ruang Sidang</div>
+      <div style="font-size:0.8rem;color:var(--text2)">Status ruang dan mulai sidang</div>
+    </div>
+    <div class="grid3" id="ruangGrid"></div>
+  </div>
+
+  <!-- QR SAYA (Para Pihak) -->
+  <div class="panel" id="panel-qr">
+    <div style="margin-bottom:1rem">
+      <div style="font-size:1.1rem;font-weight:700">QR Code Saya</div>
+      <div style="font-size:0.8rem;color:var(--text2)">Tunjukkan QR ini ke petugas PTSP saat tiba di pengadilan</div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title"><span class="ct-icon">📱</span> QR Kehadiran</div>
+        <div class="qr-area">
+          <div id="myQR"></div>
+          <div class="qr-label">
+            <div class="qr-nomor" id="qrNomor">—</div>
+            <div class="qr-role" id="qrRole">—</div>
+            <div style="font-size:0.72rem;color:var(--text3);margin-top:6px;font-family:'IBM Plex Mono',monospace" id="qrAnonId">—</div>
+          </div>
+        </div>
+        <button onclick="downloadQR()" style="width:100%;margin-top:1rem;padding:10px;background:var(--gold-dim);color:var(--gold);border:1px solid rgba(226,181,90,0.3);border-radius:var(--r);font-weight:600;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;font-size:0.88rem;transition:all 0.2s">⬇️ Unduh QR Code</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ct-icon">📍</span> Status Saya</div>
+        <div id="statusSaya">
+          <div class="status-kehadiran menunggu">
+            <div class="sk-dot gold"></div>
+            <div>
+              <div class="sk-text">Menunggu Konfirmasi</div>
+              <div class="sk-sub">Tunjukkan QR ke petugas PTSP saat tiba</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;padding:14px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--border)">
+          <div style="font-size:0.78rem;color:var(--text2);margin-bottom:8px;font-weight:600">Petunjuk Kehadiran:</div>
+          <div style="font-size:0.82rem;color:var(--text2);line-height:1.8">
+            1️⃣ Tunjukkan QR Code ini ke petugas PTSP<br>
+            2️⃣ Tunggu arahan dari Panitera Pengganti<br>
+            3️⃣ Periksa notifikasi untuk info ruang sidang<br>
+            4️⃣ Notifikasi keras akan berbunyi saat sidang dimulai
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end appScreen -->
+</main>
+
+<!-- MODAL ARAHKAN -->
+<div class="overlay" id="modalArahkan" style="display:none" onclick="closeModal('modalArahkan')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">📍 Arahkan ke Ruang Sidang</div>
+    <div id="modalArahkanInfo" style="margin-bottom:1rem;padding:12px;background:var(--bg3);border-radius:var(--r);font-size:0.88rem"></div>
+    <div style="font-size:0.78rem;color:var(--text2);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px">Pilih Ruang Sidang:</div>
+    <div class="room-btns" id="roomBtnModal"></div>
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="closeModal('modalArahkan')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SCAN RESULT -->
+<div class="overlay" id="modalScanResult" style="display:none" onclick="closeModal('modalScanResult')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">✅ QR Terdeteksi</div>
+    <div id="modalScanInfo"></div>
+    <div style="margin-top:1rem;font-size:0.78rem;color:var(--text2);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px">Arahkan ke Ruang:</div>
+    <div class="room-btns" id="roomBtnScan"></div>
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="closeModal('modalScanResult')">Tutup</button>
+      <button class="btn-prim" onclick="konfirmasiHadir()">✅ Konfirmasi Hadir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let user = null;
+let notifications = [];
+let unread = 0;
+let activityLogs = [];
+let currentScanData = null;
+
+const RUANG = [
+  { id:'R1', name:'Ruang Sidang 1', desc:'Lantai 1 - Pidana Umum', status:'standby' },
+  { id:'R2', name:'Ruang Sidang 2', desc:'Lantai 1 - Perdata', status:'aktif' },
+  { id:'RU', name:'Ruang Sidang Utama', desc:'Lantai 2 - Pidana Khusus', status:'kosong' },
+  { id:'RA', name:'Ruang Sidang A', desc:'Lantai 2 - TUN / Niaga', status:'kosong' },
+  { id:'WK', name:'Ruang Wakil Ketua', desc:'Lantai 3 - Sidang Khusus', status:'kosong' },
+];
+
+const PERKARA_DATA = {
+  '123/Pid.B/2024/PN.Jkt': {
+    jenis: 'Pidana Biasa',
+    hakim: 'H. Budi Santoso, S.H.',
+    jadwal: '09:00 WIB',
+    ruang: 'Ruang Sidang 1',
+    pihak: [
+      { id:'P1', nama:'Ahmad Fauzi, S.H.', role:'Jaksa Penuntut Umum', icon:'👔', status:'belum' },
+      { id:'P2', nama:'Rendra Kusuma, S.H.', role:'Pengacara / Advokat', icon:'⚖️', status:'belum' },
+      { id:'P3', nama:'Budi Santoso', role:'Terdakwa', icon:'🧑', status:'belum' },
+      { id:'P4', nama:'Dewi Rahayu', role:'Saksi', icon:'👩', status:'belum' },
+      { id:'P5', nama:'Prof. Dr. Hendra', role:'Ahli', icon:'🎓', status:'belum' },
+    ]
+  }
+};
+
+const PEGAWAI_ROLES = ['PTSP / Petugas Pendaftaran','Panitera Pengganti','Petugas Keamanan','Hakim Ketua'];
+const PIHAK_ROLES = ['Jaksa Penuntut Umum','Para Pihak / Saksi'];
+
+// ============================================================
+// LOGIN
+// ============================================================
+function selectRole(el, role) {
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('lRole').value = role;
+}
+
+function doLogin() {
+  const perkara = document.getElementById('lPerkara').value.trim();
+  const nama = document.getElementById('lNama').value.trim();
+  const role = document.getElementById('lRole').value;
+  if (!perkara || !nama || !role) { alert('Pilih peran dan isi semua kolom.'); return; }
+
+  user = {
+    perkara, nama, role,
+    anonId: 'ANON-' + Math.random().toString(36).substr(2,6).toUpperCase(),
+    isPegawai: PEGAWAI_ROLES.includes(role)
+  };
+
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  document.getElementById('hdrInfo').style.display = 'flex';
+  document.getElementById('hdrRole').textContent = role;
+  document.getElementById('hdrPerkara').textContent = perkara;
+
+  // show relevant tabs
+  if (role === 'PTSP / Petugas Pendaftaran') {
+    document.getElementById('tabScan').style.display = 'flex';
+    document.getElementById('tabMonitor').style.display = 'flex';
+  }
+  if (role === 'Panitera Pengganti' || role === 'Hakim Ketua') {
+    document.getElementById('tabMonitor').style.display = 'flex';
+    document.getElementById('tabRuang').style.display = 'flex';
+  }
+  if (role === 'Petugas Keamanan') {
+    document.getElementById('tabMonitor').style.display = 'flex';
+  }
+  if (PIHAK_ROLES.includes(role) || role === 'Para Pihak / Saksi') {
+    document.getElementById('tabQR').style.display = 'flex';
+  }
+
+  renderDashboard();
+  renderPihakList();
+  renderRuang();
+  generateQR();
+  renderActivityLog();
+  renderLogHadir();
+
+  // Inject demo notifs after 1.5s
+  setTimeout(() => {
+    pushNotif('🔔 Sistem Aktif', `Selamat datang, ${nama}. Sistem notifikasi kehadiran siap.`, 'gold');
+  }, 1500);
+
+  if (user.isPegawai) {
+    setTimeout(() => {
+      pushNotif('📋 Jadwal Hari Ini', `Perkara ${perkara} dijadwalkan pukul 09:00 WIB di Ruang Sidang 1.`, 'blue');
+    }, 3000);
+  }
+}
+
+function logout() {
+  user = null; notifications = []; unread = 0; activityLogs = []; currentScanData = null;
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('hdrInfo').style.display = 'none';
+  document.getElementById('myQR').innerHTML = '';
+  ['tabScan','tabMonitor','tabRuang','tabQR'].forEach(id => document.getElementById(id).style.display = 'none');
+  gotoTab('dashboard');
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function gotoTab(tab) {
+  document.querySelectorAll('.ntab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab)?.classList.add('active');
+  // highlight correct tab
+  const map = {dashboard:0, notifikasi:1};
+  document.querySelectorAll('.ntab').forEach(t => {
+    if (t.textContent.toLowerCase().includes(tab)) t.classList.add('active');
+  });
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  if (!user) return;
+  const pData = PERKARA_DATA[user.perkara];
+  const hadirCount = pData ? pData.pihak.filter(p=>p.status!=='belum').length : 0;
+  const totalCount = pData ? pData.pihak.length : 0;
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat">
+      <div class="stat-icon" style="background:var(--gold-dim)">⚖️</div>
+      <div><div class="stat-num">1</div><div class="stat-label">Perkara Aktif</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon" style="background:var(--green-dim)">✅</div>
+      <div><div class="stat-num" id="statHadir">${hadirCount}</div><div class="stat-label">Pihak Hadir</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon" style="background:var(--red-dim)">⏳</div>
+      <div><div class="stat-num" id="statBelum">${totalCount - hadirCount}</div><div class="stat-label">Belum Hadir</div></div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon" style="background:var(--blue-dim)">🔔</div>
+      <div><div class="stat-num" id="statNotif">${unread}</div><div class="stat-label">Notifikasi Baru</div></div>
+    </div>
+  `;
+
+  document.getElementById('dashGrid').innerHTML = `
+    <div class="card">
+      <div class="card-title"><span class="ct-icon">📋</span> Perkara Aktif</div>
+      <div style="font-size:0.88rem;line-height:2.2;color:var(--text2)">
+        <div><b style="color:var(--gold);font-family:'IBM Plex Mono',monospace">${user.perkara}</b></div>
+        ${pData ? `
+        <div>Jenis: <span style="color:var(--text)">${pData.jenis}</span></div>
+        <div>Hakim: <span style="color:var(--text)">${pData.hakim}</span></div>
+        <div>Jadwal: <span style="color:var(--text)">${pData.jadwal}</span></div>
+        <div>Ruang: <span style="color:var(--text)">${pData.ruang}</span></div>
+        ` : ''}
+        <div>Peran Anda: <span class="chip chip-gold">${user.role}</span></div>
+        <div>ID Anonim: <span style="color:var(--text);font-family:'IBM Plex Mono',monospace">${user.anonId}</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-icon">🔔</span> Notifikasi Terbaru</div>
+      <div id="dashNotifShort">
+        ${notifications.length === 0 ? '<div style="text-align:center;padding:2rem;color:var(--text3)">📭 Belum ada notifikasi</div>' :
+          notifications.slice(0,4).map(n=>`
+            <div class="notif-item" style="margin-bottom:8px">
+              <div class="ni-icon">${n.icon}</div>
+              <div class="ni-body">
+                <div class="ni-title">${n.title}</div>
+                <div class="ni-msg">${n.msg}</div>
+                <div class="ni-meta"><span class="ni-time">${n.time}</span></div>
+              </div>
+            </div>
+          `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// NOTIFIKASI KERAS
+// ============================================================
+function pushNotif(title, msg, type='red', icon=null) {
+  const icons = { red:'🚨', gold:'🔔', green:'✅', blue:'📋', orange:'📢' };
+  const ic = icon || icons[type] || '🔔';
+  const time = nowTime();
+
+  // PUSH TOP ALERT
+  const container = document.getElementById('notifKeras');
+  const el = document.createElement('div');
+  el.className = `nk-alert ${type}-alert`;
+  el.innerHTML = `
+    <div class="nk-icon">${ic}</div>
+    <div class="nk-body">
+      <div class="nk-title">${title}</div>
+      <div class="nk-msg">${msg}</div>
+    </div>
+    <div class="nk-time">${time}</div>
+    <button class="nk-close" onclick="this.parentElement.remove()">×</button>
+  `;
+  el.onclick = () => { gotoTab('notifikasi'); el.remove(); };
+  container.appendChild(el);
+
+  // vibrate + sound attempt
+  if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 300]);
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const count = type === 'red' ? 3 : 1;
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = type === 'red' ? 880 : type === 'green' ? 660 : 440;
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.4);
+      }, i * 500);
+    }
+  } catch(e) {}
+
+  // Auto remove after 8s
+  setTimeout(() => el.remove(), 8000);
+
+  // Add to list
+  const notifObj = { title, msg, type, icon: ic, time, read: false };
+  notifications.unshift(notifObj);
+  unread++;
+  updateBadge();
+  renderNotifList();
+  renderDashboard();
+}
+
+function updateBadge() {
+  const b = document.getElementById('nbBadge');
+  b.textContent = unread;
+  b.style.display = unread > 0 ? 'inline' : 'none';
+}
+
+function clearNotifs() {
+  unread = 0; notifications.forEach(n => n.read = true);
+  updateBadge(); renderNotifList(); renderDashboard();
+}
+
+function renderNotifList() {
+  const el = document.getElementById('notifList');
+  if (!el) return;
+  if (notifications.length === 0) { el.innerHTML = '<div style="text-align:center;padding:3rem;color:var(--text3)">📭 Belum ada notifikasi</div>'; return; }
+  el.innerHTML = notifications.map(n => `
+    <div class="notif-item" style="border-left-color:${n.type==='red'?'var(--red)':n.type==='green'?'var(--green)':n.type==='blue'?'var(--blue)':'var(--gold)'}">
+      <div class="ni-icon">${n.icon}</div>
+      <div class="ni-body">
+        <div class="ni-title">${n.title}</div>
+        <div class="ni-msg">${n.msg}</div>
+        <div class="ni-meta"><span class="ni-time">${n.time}</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// SCAN & HADIR
+// ============================================================
+const DEMO_PIHAK = [
+  { nama:'Ahmad Fauzi, S.H.', role:'Jaksa Penuntut Umum', perkara:'123/Pid.B/2024/PN.Jkt', anonId:'ANON-AX12B3' },
+  { nama:'Rendra Kusuma, S.H.', role:'Pengacara / Advokat', perkara:'123/Pid.B/2024/PN.Jkt', anonId:'ANON-RK45D7' },
+  { nama:'Budi Santoso', role:'Terdakwa', perkara:'123/Pid.B/2024/PN.Jkt', anonId:'ANON-BS78E1' },
+  { nama:'Dewi Rahayu', role:'Saksi', perkara:'123/Pid.B/2024/PN.Jkt', anonId:'ANON-DR23F9' },
+  { nama:'Prof. Dr. Hendra', role:'Ahli', perkara:'123/Pid.B/2024/PN.Jkt', anonId:'ANON-PH56G4' },
+];
+let demoIdx = 0;
+
+function simulateScanHadir() {
+  if (demoIdx >= DEMO_PIHAK.length) { demoIdx = 0; }
+  const data = DEMO_PIHAK[demoIdx++];
+  currentScanData = data;
+
+  document.getElementById('modalScanInfo').innerHTML = `
+    <div style="background:var(--bg3);border-radius:10px;padding:1rem;margin-bottom:0.5rem">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="font-size:2.5rem">🧑‍⚖️</div>
+        <div>
+          <div style="font-weight:700;font-size:1rem">${data.nama}</div>
+          <div class="chip chip-gold" style="margin-top:4px;display:inline-flex">${data.role}</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--text3);margin-top:6px">${data.anonId}</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:0.82rem;color:var(--text2)">
+        Perkara: <b style="color:var(--gold);font-family:'IBM Plex Mono',monospace">${data.perkara}</b>
+      </div>
+    </div>
+  `;
+
+  // Room buttons
+  document.getElementById('roomBtnScan').innerHTML = RUANG.map(r =>
+    `<button class="btn-room" onclick="setRoomScan('${r.id}','${r.name}',this)">${r.name}</button>`
+  ).join('');
+
+  document.getElementById('modalScanResult').style.display = 'flex';
+}
+
+function setRoomScan(id, name, btn) {
+  document.querySelectorAll('#roomBtnScan .btn-room').forEach(b => b.classList.remove('active-room'));
+  btn.classList.add('active-room');
+  currentScanData.room = name;
+}
+
+function konfirmasiHadir() {
+  if (!currentScanData) return;
+  const data = currentScanData;
+  const room = data.room || 'Ruang Sidang 1';
+
+  // Update pihak status
+  const pData = PERKARA_DATA[data.perkara];
+  if (pData) {
+    const p = pData.pihak.find(p => p.role === data.role);
+    if (p) { p.status = 'hadir'; p.room = room; }
+  }
+
+  // Log
+  addLog(`<b>${data.nama}</b> (${data.role}) hadir — diarahkan ke <b>${room}</b>`, 'green');
+  addLogHadir(data, room);
+
+  closeModal('modalScanResult');
+  renderPihakList();
+  renderDashboard();
+
+  // NOTIFIKASI KERAS ke pegawai
+  pushNotif(`🟢 ${data.role} Telah Hadir`, `${data.nama} hadir dan diarahkan ke ${room}`, 'green', '✅');
+
+  // Simulasi notif ke pihak yang bersangkutan
+  setTimeout(() => {
+    pushNotif(`📍 Silakan Menuju ${room}`, `Anda diminta hadir di ${room} oleh Panitera Pengganti.`, 'blue', '📍');
+  }, 800);
+
+  // Cek apakah semua hadir
+  checkAllHadir(data.perkara);
+}
+
+function manualHadir() {
+  const val = document.getElementById('manualInput').value.trim();
+  if (!val) return;
+  simulateScanHadir();
+  document.getElementById('manualInput').value = '';
+}
+
+function checkAllHadir(perkara) {
+  const pData = PERKARA_DATA[perkara];
+  if (!pData) return;
+  const semua = pData.pihak.every(p => p.status !== 'belum');
+  if (semua) {
+    setTimeout(() => {
+      pushNotif('🎯 SEMUA PIHAK TELAH HADIR', `Perkara ${perkara} — Semua pihak sudah hadir. Sidang siap dimulai!`, 'gold', '🎯');
+      addLog(`<b>SEMUA PIHAK HADIR</b> — Perkara ${perkara} siap disidangkan`, 'gold');
+    }, 500);
+  }
+}
+
+// ============================================================
+// MONITOR PIHAK
+// ============================================================
+function renderPihakList() {
+  const el = document.getElementById('pihakList');
+  if (!el || !user) return;
+  const pData = PERKARA_DATA[user.perkara];
+  if (!pData) { el.innerHTML = '<div style="color:var(--text3);text-align:center;padding:2rem">Data perkara tidak ditemukan</div>'; return; }
+
+  document.getElementById('noPerkara123').textContent = user.perkara;
+
+  el.innerHTML = pData.pihak.map(p => `
+    <div class="pihak-row ${p.status}">
+      <div class="pihak-avatar">${p.icon}</div>
+      <div class="pihak-info">
+        <div class="pihak-nama">${p.nama}</div>
+        <div class="pihak-role">${p.role}</div>
+        ${p.room ? `<div style="font-size:0.72rem;color:var(--blue);margin-top:2px">📍 ${p.room}</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        ${p.status === 'belum' ?
+          `<span class="chip" style="background:var(--red-dim);color:var(--red);border:1px solid rgba(255,71,87,0.3);font-size:0.68rem">Belum Hadir</span>` :
+          p.status === 'hadir' ?
+          `<span class="chip chip-green" style="font-size:0.68rem">✅ Hadir</span>` :
+          `<span class="chip chip-blue" style="font-size:0.68rem">📍 Diarahkan</span>`
+        }
+        ${p.status === 'belum' ? '' : `
+          <button class="btn-room" onclick="bukaModalArahkan('${p.id}','${p.nama}','${p.role}')" style="font-size:0.72rem">📍 Arahkan</button>
+        `}
+      </div>
+    </div>
+  `).join('');
+}
+
+function bukaModalArahkan(id, nama, role) {
+  document.getElementById('modalArahkanInfo').innerHTML = `
+    <b>${nama}</b> — ${role}<br>
+    <span style="font-size:0.78rem;color:var(--text2)">Pilih ruang sidang tujuan:</span>
+  `;
+  document.getElementById('roomBtnModal').innerHTML = RUANG.map(r =>
+    `<button class="btn-room" onclick="arahkanKeRuang('${id}','${nama}','${role}','${r.name}',this)">${r.name}</button>`
+  ).join('');
+  document.getElementById('modalArahkan').style.display = 'flex';
+}
+
+function arahkanKeRuang(id, nama, role, room, btn) {
+  document.querySelectorAll('#roomBtnModal .btn-room').forEach(b => b.classList.remove('active-room'));
+  btn.classList.add('active-room');
+
+  const pData = PERKARA_DATA[user.perkara];
+  const p = pData?.pihak.find(p => p.id === id);
+  if (p) { p.room = room; p.status = 'diarahkan'; }
+
+  addLog(`<b>${nama}</b> diarahkan ke <b>${room}</b>`, 'blue');
+  renderPihakList();
+  closeModal('modalArahkan');
+
+  // Notif keras ke pihak
+  pushNotif(`📍 Arahan ke ${room}`, `${nama} (${role}) diarahkan menuju ${room} oleh Panitera.`, 'blue', '📍');
+}
+
+// ============================================================
+// RUANG SIDANG
+// ============================================================
+function renderRuang() {
+  const el = document.getElementById('ruangGrid');
+  if (!el) return;
+
+  const pData = PERKARA_DATA[user?.perkara];
+  const hadirCount = pData ? pData.pihak.filter(p=>p.status!=='belum').length : 0;
+  const total = pData ? pData.pihak.length : 0;
+
+  el.innerHTML = RUANG.map(r => {
+    const isTarget = r.name === 'Ruang Sidang 1';
+    const hadir = isTarget ? hadirCount : 0;
+    const tot = isTarget ? total : 0;
+    const canStart = isTarget && hadirCount >= Math.ceil(total * 0.6);
+
+    return `
+    <div class="ruang-card ${r.status}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div class="ruang-name">${r.name}</div>
+        <span class="chip ${r.status==='aktif'?'chip-green':r.status==='standby'?'chip-gold':'chip-red'}" style="font-size:0.68rem">
+          ${r.status==='aktif'?'🟢 Aktif':r.status==='standby'?'🟡 Standby':'⚫ Kosong'}
+        </span>
+      </div>
+      <div style="font-size:0.78rem;color:var(--text2);margin-bottom:6px">${r.desc}</div>
+      ${isTarget ? `
+        <div class="ruang-perkara">${user?.perkara||''}</div>
+        <div class="ruang-hadir">Hadir: <span>${hadir}/${tot}</span> pihak</div>
+        <button class="btn-mulai-sidang" ${!canStart?'disabled':''} onclick="mulaiSidang('${r.name}')">
+          ${canStart ? '🔔 Mulai Sidang Sekarang' : `⏳ Menunggu ${tot-hadir} pihak lagi`}
+        </button>
+        <button class="btn-panggil" onclick="panggilSemua('${r.name}')">📢 Panggil Semua Pihak</button>
+      ` : `
+        <button class="btn-panggil" onclick="ubahStatusRuang('${r.id}')" style="margin-top:8px">
+          ${r.status==='kosong'?'🟡 Aktifkan Ruang':'🔴 Nonaktifkan'}
+        </button>
+      `}
+    </div>
+  `}).join('');
+}
+
+function mulaiSidang(ruang) {
+  if (!user) return;
+  // NOTIFIKASI KERAS ke SEMUA pihak
+  pushNotif(`🚨 SIDANG DIMULAI — ${ruang}`, `Perkara ${user.perkara} — Sidang segera dimulai. Semua pihak HARAP SEGERA MASUK ke ${ruang}!`, 'red', '🚨');
+
+  setTimeout(() => {
+    pushNotif('⚖️ Hakim Memasuki Ruang', `Hakim Ketua memasuki ${ruang}. Semua pihak harap berdiri dan tertib.`, 'gold', '⚖️');
+  }, 2000);
+
+  addLog(`<b>SIDANG DIMULAI</b> di ${ruang} — Perkara ${user.perkara}`, 'red');
+  renderRuang();
+}
+
+function panggilSemua(ruang) {
+  pushNotif(`📢 PEMANGGILAN PIHAK`, `Semua pihak perkara ${user.perkara} segera menuju ${ruang}. Sidang akan segera dimulai!`, 'orange', '📢');
+  addLog(`Pemanggilan semua pihak ke ${ruang}`, 'orange');
+}
+
+function ubahStatusRuang(id) {
+  const r = RUANG.find(r => r.id === id);
+  if (r) r.status = r.status === 'kosong' ? 'standby' : 'kosong';
+  renderRuang();
+}
+
+// ============================================================
+// LOG
+// ============================================================
+const COLORS = { green:'var(--green)', blue:'var(--blue)', red:'var(--red)', gold:'var(--gold)', orange:'var(--orange)' };
+
+function addLog(text, color='gold') {
+  activityLogs.unshift({ text, color, time: nowTime() });
+  renderActivityLog();
+}
+
+function renderActivityLog() {
+  const el = document.getElementById('activityLog');
+  if (!el) return;
+  if (activityLogs.length === 0) { el.innerHTML = '<div style="color:var(--text3);text-align:center;padding:2rem;font-size:0.82rem">Belum ada aktivitas</div>'; return; }
+  el.innerHTML = activityLogs.map(l => `
+    <div class="log-item">
+      <div class="log-time">${l.time}</div>
+      <div class="log-dot" style="background:${COLORS[l.color]||'var(--gold)'}"></div>
+      <div class="log-text">${l.text}</div>
+    </div>
+  `).join('');
+}
+
+const hadirLog = [];
+function addLogHadir(data, room) {
+  hadirLog.unshift({ ...data, room, time: nowTime() });
+  renderLogHadir();
+}
+
+function renderLogHadir() {
+  const el = document.getElementById('logHadir');
+  if (!el) return;
+  if (hadirLog.length === 0) { el.innerHTML = '<div style="color:var(--text3);text-align:center;padding:2rem;font-size:0.82rem">Belum ada scan kehadiran</div>'; return; }
+  el.innerHTML = hadirLog.map(l => `
+    <div class="log-item">
+      <div class="log-time">${l.time}</div>
+      <div class="log-dot" style="background:var(--green)"></div>
+      <div class="log-text"><b>${l.nama}</b> — ${l.role}<br><span style="color:var(--blue)">→ ${l.room}</span></div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// QR CODE
+// ============================================================
+function generateQR() {
+  if (!user) return;
+  const el = document.getElementById('myQR');
+  if (!el) return;
+  el.innerHTML = '';
+  const data = JSON.stringify({ perkara: user.perkara, role: user.role, anonId: user.anonId, ts: Date.now() });
+  new QRCode(el, { text: data, width: 200, height: 200, colorDark: '#e2b55a', colorLight: '#0e1117', correctLevel: QRCode.CorrectLevel.H });
+  document.getElementById('qrNomor').textContent = user.perkara;
+  document.getElementById('qrRole').textContent = user.role;
+  document.getElementById('qrAnonId').textContent = user.anonId;
+}
+
+function downloadQR() {
+  const canvas = document.querySelector('#myQR canvas');
+  if (!canvas) return;
+  const a = document.createElement('a'); a.download = `QR_${user.anonId}.png`; a.href = canvas.toDataURL(); a.click();
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function nowTime() { const d = new Date(); return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'); }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+</script>
+</body>
+</html>
